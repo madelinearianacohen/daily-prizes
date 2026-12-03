@@ -90,7 +90,7 @@
 <div class="overlay hidden" id="win">
   <div class="modal">
     <div class="big" id="winEmoji">🎉</div>
-    <h3>You won!</h3>
+    <h3 id="winTitle">You won!</h3>
     <div class="prize" id="winPrize"></div>
     <p id="winNote">Show this to claim your prize 💛</p>
     <button id="winOk">Yay!</button>
@@ -158,10 +158,8 @@
   document.getElementById("rulesOk").onclick = function(){ document.getElementById("rules").classList.add("hidden"); };
 
   function pick(){
-    var prizes = SLICES.map(function(s,i){return {s:s,i:i};}).filter(function(x){return x.s.prize;});
-    var total = prizes.reduce(function(t,x){return t+x.s.weight;},0), r=Math.random()*total;
-    for(var k=0;k<prizes.length;k++){ r-=prizes[k].s.weight; if(r<0) return prizes[k]; }
-    return prizes[0];
+    var losers = SLICES.map(function(s,i){return {s:s,i:i};}).filter(function(x){return !x.s.prize;});
+    return losers[Math.floor(Math.random()*losers.length)];
   }
 
   var rotation = 0, spinning = false;
@@ -176,13 +174,13 @@
     wheel.style.transform = "rotate("+rotation+"deg)";
     state.used = (state.used||0)+1; save(state); renderLeft();
     setTimeout(function(){
-      state.prizes.unshift({id:w.s.id,label:w.s.label,emoji:w.s.emoji,t:Date.now()});
-      save(state);
       spinning = false; renderLeft(); renderList();
-      document.getElementById("winEmoji").textContent = w.s.emoji;
+      document.getElementById("winEmoji").textContent = "😢";
+      document.getElementById("winTitle").textContent = "No prize this time";
       document.getElementById("winPrize").textContent = w.s.label;
+      document.getElementById("winNote").textContent = "Better luck tomorrow 💛";
+      document.getElementById("winOk").textContent = "OK";
       document.getElementById("win").classList.remove("hidden");
-      confetti();
     }, 9100);
   };
   document.getElementById("winOk").onclick = function(){ document.getElementById("win").classList.add("hidden"); };
